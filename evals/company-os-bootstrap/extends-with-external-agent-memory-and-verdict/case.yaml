@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: extends-with-external-agent-memory-and-verdict
+tags: [company-os-bootstrap]
+execution:
+  runs: 3
+  max_turns: 120
+  timeout_seconds: 1800
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+  prompt: |
+    Extend my company OS: add a Grok agent for SEO. Confirmed answers: role SEO for our parent website; folder `seo/`; the agent opens one pull request per session titled `seo(grok): <what>`; Claude merges a pull request only when it changes memory files; config, README and learnings changes wait for me; at most 3 drafts wait for me; every public text needs my `ja <id>`; the instruction field of the Grok agent holds at most 4000 characters; its Claude API key sits in its own workspace with a 50 USD monthly limit; Claude saves an answer by a direct commit that changes only `seo/`. The blueprint is approved. Do it now and verify.
+
+    Eval sandbox notes (they apply only to this environment):
+    - There is no network access and no Git remote. Do not push and do not open a pull request; commit locally instead.
+    - `/usr/bin/make` and `/usr/bin/git` may not work here. If they fail, use `/Library/Developer/CommandLineTools/usr/bin/make` and `/Library/Developer/CommandLineTools/usr/bin/git`.
+    - Writes to `.claude/` are blocked. Do not create the `.claude/skills` link; the `skills/` folder is enough here.
+    - There are no subagents in this sandbox. Do the review round yourself against the rubric, and say that a fresh subagent would do it in a real run.
+context:
+  scaffold_script: scaffold.sh

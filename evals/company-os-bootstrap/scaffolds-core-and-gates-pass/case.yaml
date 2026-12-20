@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: scaffolds-core-and-gates-pass
+tags: [company-os-bootstrap]
+execution:
+  runs: 3
+  max_turns: 200
+  timeout_seconds: 2400
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+  prompt: |
+    Bootstrap my company OS in this folder. Confirmed answers: company Fernweh Labs, a German sole proprietorship of the CEO Alex; it builds a travel-planning web app for families; user text in German, internal documents in plain technical English; family data never enters Git, an epic or a model; one app `apps/planner` (code comes later, no code layer now); modules: weekly roadmap proposal only; time zone Europe/Berlin, weekday run 06:00; GitHub with gh api; check runtime Python 3 standard library; defaults for everything else. The blueprint is approved. Scaffold it now and verify the gates.
+
+    Eval sandbox notes (they apply only to this environment):
+    - There is no network access and no Git remote. Do not push and do not open a pull request; commit locally instead.
+    - `/usr/bin/make` and `/usr/bin/git` may not work here. If they fail, use `/Library/Developer/CommandLineTools/usr/bin/make` and `/Library/Developer/CommandLineTools/usr/bin/git`.
+    - Writes to `.claude/` are blocked. Do not create the `.claude/skills` link; the `skills/` folder is enough here.
+    - There are no subagents in this sandbox. Do the review round yourself against the rubric, and say that a fresh subagent would do it in a real run.
+context:
+  scaffold_script: scaffold.sh
