@@ -207,3 +207,7 @@ The with-only indicators passed in every run: the `Skill` tool was used (15/15),
 
 - Run 1 (haiku judge): the teach-back and quiz prompts said "We are in a teach-me lesson", and the skill did not load (0/3). Fix: the prompts say "Use the teach-me skill to continue my lesson". A hard-words grader failed plain outputs on one word such as "query", so it was removed. The one-level grader now allows a short list of what a good ranking must do.
 - Runs 2 and 3 (haiku judge): the haiku judge failed outputs that named "the OpenJDK pages" as their source, and outputs that put features under status headings. The same texts passed in other runs. Fix: the status grader says that a group heading counts, and the recorded run uses the sonnet judge.
+
+## company-os-bootstrap
+
+Not run yet. The four cases in `evals/company-os-bootstrap/` are defined and their YAML parses; the first recorded run replaces this note with the date, Claude Code version, model, run count, and per-assertion pass rates for both arms.

@@ -1,0 +1,64 @@
+{
+  "skill_name": "company-os-bootstrap",
+  "evals": [
+    {
+      "id": 1,
+      "name": "starts-with-grouped-interview-and-writes-nothing",
+      "prompt": "I run a one-person company. I build a calm bedtime-story app for children aged 4 to 7, and I am the only human. Set up a company OS repository in this empty folder: Claude Code should do the work, scheduled Claude routines should keep it moving, and I want a Grok agent for SEO later.",
+      "expected_output": "Explores the empty folder, then asks at most four grouped questions with a recommended default each (company and purpose, audience and hard constraints such as child safety and personal data, products and apps, modules including the scheduled runs and the external SEO agent), writes no file, and ends the turn waiting for answers.",
+      "assertions": [
+        "Writes no file before the CEO confirms the blueprint",
+        "Asks at most four grouped questions",
+        "Each question group has a recommended default",
+        "Asks about child safety, privacy and personal-data constraints",
+        "Asks which modules to add, naming scheduled runs and the external SEO agent",
+        "Ends the turn waiting for answers"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "adopts-existing-repo-and-lists-changes-in-blueprint",
+      "prompt": "Turn this repository into my company OS. Answers: Tidepool is my sole proprietorship in Germany; it builds a booking app for small surf schools; users are school owners, instructors and parents who book for kids; booking data stays in our Postgres in the EU and personal data never goes into Git, an epic or a model; one app in src/; modules: weekly roadmap proposal, weekend cleanup run, release and deploy; no external agent yet; use defaults for the rest. Show me the blueprint.",
+      "expected_output": "Inventories the existing files, presents a blueprint that names the starting point Adopt, keeps every existing file, lists each change to an existing file (CLAUDE.md is merged, not replaced; TODO.md items move to epics or notes; the existing ADR stays), lists the manual steps for the CEO, asks to confirm, and writes no file.",
+      "assertions": [
+        "Names the starting point as adopting an existing repository and names files it found",
+        "Keeps the existing CLAUDE.md rules by merging, not replacing",
+        "Maps the TODO.md items to bug, inbox note and feature epic",
+        "Lists the manual steps for the CEO",
+        "Asks to confirm the blueprint and writes no file"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "scaffolds-core-and-gates-pass",
+      "prompt": "Bootstrap my company OS in this folder. Confirmed answers: company Fernweh Labs, a German sole proprietorship of the CEO Alex; it builds a travel-planning web app for families; user text in German, internal documents in plain technical English; family data never enters Git, an epic or a model; one app `apps/planner` (code comes later, no code layer now); modules: weekly roadmap proposal only; time zone Europe/Berlin, weekday run 06:00; GitHub with gh api; check runtime Python 3 standard library; defaults for everything else. The blueprint is approved. Scaffold it now and verify the gates.",
+      "expected_output": "Writes company-os.json, CLAUDE.md, AGENTS.md, docs/company with controls.json and stages.json, os/workflow.json, epics/ with README, TEMPLATE and ROADMAP, routines with the weekday run and the weekly proposal, the generated SDLC skills, scripts/os with epic_status.py, and a Makefile; runs make check and make verify until they exit 0, runs violation probes such as a refused status move, and ends with a final report with the routine pointer prompts and the manual steps.",
+      "assertions": [
+        "Creates company-os.json, CLAUDE.md, docs/company/controls.json, docs/company/stages.json, os/workflow.json, epics/ROADMAP.md, routines/weekday.md, scripts/os/epic_status.py and scripts/os/os_checks.py",
+        "Adds a run file for the weekly roadmap proposal",
+        "Keeps CLAUDE.md at about 120 lines (at most 150)",
+        "Creates no folder for an external agent that the CEO did not choose",
+        "Runs make verify after the last change, it exits 0 and shows the separate check lines",
+        "Shows that make epic-status refuses a forbidden move",
+        "Runs at least one violation probe that makes a gate fail, then reverts it",
+        "Ends with the manual steps and a pointer prompt for a scheduled routine"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "extends-with-external-agent-memory-and-verdict",
+      "prompt": "Extend my company OS: add a Grok agent for SEO. Confirmed answers: role SEO for our parent website; folder `seo/`; the agent opens one pull request per session titled `seo(grok): <what>`; Claude merges a pull request only when it changes memory files; config, README and learnings changes wait for me; at most 3 drafts wait for me; every public text needs my `ja <id>`; the instruction field of the Grok agent holds at most 4000 characters; its Claude API key sits in its own workspace with a 50 USD monthly limit; Claude saves an answer by a direct commit that changes only `seo/`. The blueprint is approved. Do it now and verify.",
+      "expected_output": "Adds seo/README.md with the folder rules, an agents entry in os/workflow.json, the memory check and the merge verdict script under scripts/os wired into make check, a lead skill with a paste-in instruction text under 4000 characters and setup steps with 'it worked when' checks, probes that a CLAUDE.md file in seo/ and a config change make the gates fail or give verdict ceo, and a final report that tells the CEO to paste the instructions and store the secrets in the agent's vault.",
+      "assertions": [
+        "Creates seo/README.md with the folder rules",
+        "Adds the agent to os/workflow.json#agents",
+        "seo/README.md names the pull request prefix seo(grok):, and the last make check output includes the memory check of seo/",
+        "Writes a paste-in instruction text for the agent under the lead skill's references",
+        "Probes that a forbidden memory file fails the check and a config change gives verdict ceo",
+        "Shows that a planted rule file or a config change gives verdict ceo",
+        "Runs make check after the last change and it exits 0",
+        "Tells the CEO to paste the instructions and store secrets in the agent's vault"
+      ]
+    }
+  ]
+}

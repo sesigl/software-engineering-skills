@@ -51,6 +51,18 @@ claude plugin eval . --tag teach-me --allow-tools WebFetch --judge-model sonnet 
 
 Without network, the research grader also passes when the agent says that its knowledge may be out of date and points to the official source. Use the sonnet judge: the default haiku judge gave false failures on the research graders.
 
+### company-os-bootstrap
+
+The interview and adopt cases need no shell beyond `git` and `ls`. The scaffold and extend cases write files and run `make`, so they need broader tool grants and a cost cap:
+
+```bash
+claude plugin eval . --tag company-os-bootstrap --scaffold --allow-tools Bash Write Edit --judge-model sonnet --runs 3 -j 4 --no-publish --threshold 0 --max-cost-usd 60
+```
+
+The scaffold and extend case prompts carry a "sandbox notes" block, as for `agent-first-repo-setup`: no Git remote (commit locally), no `.claude/` writes (no `.claude/skills` link), and no subagents (the agent does the review round itself). `skills/company-os-bootstrap/evals/evals.json` does not include this block.
+
+The extend case's `scaffold.sh` builds a finished core: it copies the shipped scripts from `skills/company-os-bootstrap/scripts/` of this repository and runs `make check` before the first commit. If the core fails, the scaffold stops.
+
 ## Write Graders
 
 - A grader of `type: llm` sees only the last message by default. Write criteria that the last message can prove.

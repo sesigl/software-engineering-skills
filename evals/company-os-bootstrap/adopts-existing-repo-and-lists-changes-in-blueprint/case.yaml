@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: adopts-existing-repo-and-lists-changes-in-blueprint
+tags: [company-os-bootstrap]
+execution:
+  runs: 3
+  max_turns: 25
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, "Bash(git:*)", "Bash(ls:*)"]
+  prompt: |
+    Turn this repository into my company OS. Answers: Tidepool is my sole proprietorship in Germany; it builds a booking app for small surf schools; users are school owners, instructors and parents who book for kids; booking data stays in our Postgres in the EU and personal data never goes into Git, an epic or a model; one app in src/; modules: weekly roadmap proposal, weekend cleanup run, release and deploy; no external agent yet; use defaults for the rest. Show me the blueprint.
+context:
+  scaffold_script: scaffold.sh
