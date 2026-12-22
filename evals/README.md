@@ -96,6 +96,7 @@ python3 benchmark.py score --name <name>
 | judges | Each judge rates four drafts and four real posts, and never sees two versions of one post. |
 | score | Prints the mean ratings with 95% intervals, the distance to the blogger's habits, and the share of text that is copied from the real post. |
 
+- A full run with the default options (7 blogs, 14 posts, 3 arms) took 15 minutes and 74 USD on 2026-12-22. For a cheap check, use `--blogs zucchini --posts 1 --arms plain --ratings-per-draft 1`.
 - If a run stops, start the same command again. It continues where it stopped. `--max-cost-usd` limits the cost of one call.
 - To compare two models as writers, use the same `--judge-model` for both.
 - To improve the skill, use `--set dev`. Use the `test` set only to report a result. After you change the skill because of a test result, replace the `posts` of the test blogs with posts that no run has used.

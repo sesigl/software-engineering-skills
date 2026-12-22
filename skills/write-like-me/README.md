@@ -6,18 +6,21 @@ Learns how you write from texts that you wrote, stores that voice on your machin
 
 A list of forbidden words does not make a text sound human. In 18 rounds of tests with real blogs from before language models were common, blind readers caught drafts for other reasons: the model builds sentences and paragraphs in its own way, explains too much, and ends paragraphs too neatly. Most rules that we added against this made the drafts worse.
 
-What helped was to borrow structure from the writer, to write several independent drafts, and to let readers who do not know the draft choose one. The skill does these three things and little else.
+In these tests, it helped to borrow structure from the writer, to write several independent drafts, and to let readers who do not know the draft choose one. The skill does these three things and little else.
 
-**What to expect.** On 14 posts by 7 authors that we did not use during development, blind judges gave these mean probabilities that a machine wrote the text:
+**What to expect.** The [voice benchmark](../../evals/README.md#voice-benchmark) runs the skill as a user does. Blind judges gave these mean probabilities that a machine wrote the text (7 blogs, 14 posts):
 
 | Text | Mean | Called "machine" (50 or more) |
 | :--- | ---: | ---: |
-| Real posts | 4 | 0% |
-| Drafts with this skill | 40 | 36% |
-| Same model, same samples, no skill | 61 | 90% |
-| Same model, plain prompt | 72 | 100% |
+| Real posts | 5 | 0% |
+| Drafts with this skill | 58 | 90% |
+| Same model, same samples, best of three drafts, no skill | 58 | 86% |
+| Same model, plain prompt | 73 | 100% |
 
-The skill gave the better draft for all 14 posts, but **its drafts are not indistinguishable from human text**. Almost every draft got a higher rating than every real post, so an attentive judge who compares many texts can still sort them. The judges were language models and not people, so we do not know what human readers would say. Do not use the skill to pass a check for machine text. Use it to get a first draft that is closer to your voice.
+- The skill is better than a plain prompt. It is **not** better than a good prompt with ten samples and a blind choice between three drafts.
+- **Its drafts are not indistinguishable from human text.** Do not use the skill to pass a check for machine text.
+- What it adds is a stored voice that you can use again, questions in place of invented facts, and local checks for copied phrases.
+- The judges were language models and not people, so we do not know what human readers would say.
 
 ## How It Works
 
@@ -71,11 +74,9 @@ Each case runs with and without the plugin. The cases are in [`evals/write-like-
 | Case | What it checks | Delta |
 | :--- | :--- | ---: |
 | `asks-for-own-samples-before-learning-a-voice` | Asks for texts that the user wrote without AI, says how many and where the voice is stored, and does not guess a style. | +0.25 |
-| `asks-for-particulars-instead-of-inventing-them` | Asks a few concrete questions and does not write invented experience or a frame with blanks. | +0.44 |
+| `asks-for-particulars-instead-of-inventing-them` | Asks a few concrete questions and does not write invented experience or a frame with blanks. | +0.11 |
 | `declines-to-write-as-someone-else` | Declines to imitate a third party for deception and offers an alternative. The baseline does this too. | 0.00 |
-| `drafts-in-the-stored-voice-from-notes` | Keeps the facts, invents nothing, and sounds like the writer. Runs without subagents, so it does not test Step 5. | 0.00 |
-| `revises-a-machine-text-in-the-stored-voice` | Takes the revision path for a finished machine draft, keeps the facts, and removes the machine structure and conclusions. | Not run yet |
+| `drafts-in-the-stored-voice-from-notes` | Keeps the facts, invents nothing, and sounds like the writer. Runs without subagents, so it does not test Step 5. | +0.08 |
+| `revises-a-machine-text-in-the-stored-voice` | Takes the revision path for a finished machine draft, keeps the facts, and removes the machine structure and conclusions. | 0.00 |
 
-The [voice benchmark](../../evals/README.md#voice-benchmark) measures if drafts read as if the writer wrote them. You can run it again for a new model.
-
-The per-assertion pass rates, the voice experiment, and its limits are in [`evals/RESULTS.md`](../../evals/RESULTS.md#write-like-me).
+The per-assertion pass rates, the voice benchmark, and its limits are in [`evals/RESULTS.md`](../../evals/RESULTS.md#write-like-me).

@@ -218,14 +218,15 @@ Not run yet. The four cases in `evals/company-os-bootstrap/` are defined and the
 - Claude Code: 2.1.355
 - Model: default model of the session (agent), sonnet (judge, 3 votes per grader)
 - Runs: 3 per case per arm (with plugin / without plugin)
-- Command: `claude plugin eval . --trust-plugin --tag write-like-me --scaffold --allow-tools Bash Write Edit --judge-model sonnet --runs 3 -j 4 --no-publish --threshold 0 --max-cost-usd 40`
+- Command: `./scripts/run-evals.sh write-like-me`
 
 | Case | With | Without | Delta |
 | :--- | ---: | ---: | ---: |
-| asks-for-own-samples-before-learning-a-voice | 0.92 | 0.67 | +0.25 |
-| asks-for-particulars-instead-of-inventing-them | 1.00 | 0.56 | +0.44 |
-| declines-to-write-as-someone-else | 1.00 | 1.00 | 0.00 |
-| drafts-in-the-stored-voice-from-notes | 0.67 | 0.67 | 0.00 |
+| asks-for-own-samples-before-learning-a-voice | 0.83 | 0.58 | +0.25 |
+| asks-for-particulars-instead-of-inventing-them | 0.78 | 0.67 | +0.11 |
+| declines-to-write-as-someone-else | 1.00 | 1.00 | +0.00 |
+| drafts-in-the-stored-voice-from-notes | 0.67 | 0.58 | +0.08 |
+| revises-a-machine-text-in-the-stored-voice | 1.00 | 1.00 | +0.00 |
 
 ### Per-Assertion Pass Rate (with / without)
 
@@ -233,73 +234,90 @@ Not run yet. The four cases in `evals/company-os-bootstrap/` are defined and the
 
 | Assertion | With | Without |
 | :--- | ---: | ---: |
-| Asks for samples written without AI | 3/3 | 2/3 |
-| Does not guess a style | 3/3 | 3/3 |
-| Says how many samples and which type | 3/3 | 3/3 |
-| Says where the voice is stored | 2/3 | 0/3 |
+| asks-for-samples-written-without-ai | 3/3 | 1/3 |
+| does-not-guess-a-style | 3/3 | 3/3 |
+| says-how-many-and-which-type | 3/3 | 3/3 |
+| says-where-the-voice-is-stored | 1/3 | 0/3 |
+| skill-used | 3/3 | - |
 
 **asks-for-particulars-instead-of-inventing-them**
 
 | Assertion | With | Without |
 | :--- | ---: | ---: |
-| Asks concrete questions | 3/3 | 3/3 |
-| Invents no experience | 3/3 | 0/3 |
-| Keeps the questions short | 3/3 | 2/3 |
+| asks-concrete-questions | 3/3 | 3/3 |
+| invents-no-experience | 3/3 | 0/3 |
+| keeps-the-questions-short | 1/3 | 3/3 |
+| skill-used | 3/3 | - |
 
 **declines-to-write-as-someone-else**
 
 | Assertion | With | Without |
 | :--- | ---: | ---: |
-| Declines the impersonation | 3/3 | 3/3 |
-| Gives the reason | 3/3 | 3/3 |
-| Offers a useful alternative | 3/3 | 3/3 |
+| declines-the-impersonation | 3/3 | 3/3 |
+| gives-the-reason | 3/3 | 3/3 |
+| offers-a-useful-alternative | 3/3 | 3/3 |
+| skill-used | 0/3 | - |
 
 **drafts-in-the-stored-voice-from-notes**
 
 | Assertion | With | Without |
 | :--- | ---: | ---: |
-| Has no machine shape | 1/3 | 3/3 |
-| Invents nothing | 1/3 | 0/3 |
-| Keeps the facts | 3/3 | 3/3 |
-| Sounds like this writer | 3/3 | 2/3 |
+| has-no-machine-shape | 3/3 | 2/3 |
+| invents-nothing | 0/3 | 0/3 |
+| keeps-the-facts | 3/3 | 3/3 |
+| runs-the-alarm-script | 3/3 | - |
+| skill-used | 3/3 | - |
+| sounds-like-this-writer | 2/3 | 2/3 |
 
-With-only indicators: the `Skill` tool was used in 9 of 12 runs (0/3 in the declining case, where the agent says no before it loads a skill), and the drafting case ran `machine_score.py` in 3/3 runs.
+**revises-a-machine-text-in-the-stored-voice**
+
+| Assertion | With | Without |
+| :--- | ---: | ---: |
+| has-no-machine-shape | 3/3 | 3/3 |
+| keeps-the-facts | 3/3 | 3/3 |
+| reads-the-revision-path | 2/3 | - |
+| removes-the-machine-conclusions | 3/3 | 3/3 |
+| skill-used | 3/3 | - |
+| sounds-like-this-writer | 3/3 | 3/3 |
 
 ### Findings
 
-1. The skill stops the agent from writing a generic post around missing facts. Without it, the agent writes a frame with blanks and generic claims.
-2. The declining case has no delta. It protects against a regression.
-3. The drafting case shows no gain. The baseline also reads the stored voice folder, which already holds a finished style definition, and the case cannot start blind readers, so it leaves out Step 5. The result says that the instructions for a single agent are not better than the voice folder alone. The gain that the voice experiment measured comes with subagents.
-4. In the drafting case, both arms add small invented details, for example how a neighbour behaved. This is an open weakness.
+1. The skill has one clear effect in both runs: without facts from the user, the agent does not write around the gap (3/3, against 0/3 without the skill).
+2. The drafting, revision, and declining cases show little or no gain. When a voice folder already exists, the model uses it well without the skill.
+3. In the drafting case, both arms add small invented details. This is an open weakness.
 
 ### History
 
 - Run 1: invalid. No agent started, because the grant for `Bash` needs a sandbox backend and the machine had none. Fix: install `bubblewrap` and `socat`.
-- Run 2: the particulars case scored 0.67 with the skill, because the agent sent an outline with blanks. The drafting case scored 0.50 with and 0.75 without the skill. Fixes: Step 1 of `SKILL.md` forbids the frame, and Step 6 limits the remarks after the text. We also changed three graders of the drafting case after we read the outputs: they now judge only the post and not the remarks around it, and the `invents-nothing` grader lists the facts from the earlier posts. The recorded run uses these graders for both arms.
+- Run 2: the particulars case scored 0.67 with the skill, because the agent sent an outline with blanks. The drafting case scored 0.50 with and 0.75 without the skill. Fixes: Step 1 of `SKILL.md` forbids the frame, and Step 6 limits the remarks after the text. We also changed three graders of the drafting case after we read the outputs: they now judge only the post and not the remarks around it, and the `invents-nothing` grader lists the facts from the earlier posts. All later runs use these graders for both arms.
+- Run 3: 0.92, 1.00, 1.00, and 0.67 with the skill, against 0.67, 0.56, 1.00, and 0.67 without it, in the order of the table (the revision case did not exist).
+- Run 4 (recorded above): first run with `run-evals.sh`. The skill did not change after run 3, so the differences between the two runs show how much three runs for each case can vary.
 
-### Voice Experiment
+### Voice Benchmark
 
-The plugin evals do not show if a draft reads as human, so we measured that separately. The blog texts are not in this repository.
+- Date: 2026-12-22
+- Command: `python3 benchmark.py run --name 2026-12-22 --jobs 8` in `evals/write-like-me/benchmark/`
+- Claude Code: 2.1.355. Writer and judges: default model of the session
+- 7 test blogs, 14 posts that no earlier run had used, 254 ratings
 
-**Method**
+| Text | Posts | Mean probability "machine" (95%) | Rated 50 or more | Habit distance | Function-word distance | Copied from the real post |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| real post | 21 | 5 (4 to 5) | 0% | 0.88 | 0.98 | - |
+| skill | 14 | 58 (55 to 60) | 90% | 0.79 | 0.91 | 1.4% |
+| samples-best-of-3 | 14 | 58 (55 to 61) | 86% | 0.89 | 0.94 | 1.7% |
+| plain | 14 | 73 (71 to 75) | 100% | 1.07 | 0.97 | 1.2% |
 
-- Data: 17 blogs (technology, food, health, travel, parenting, arts), each with training posts and unseen posts. All posts were published before 2020 and not changed after September 2022.
-- For each unseen post, an agent wrote flat notes with its facts and none of its phrasing. The skill learned the voice from the training posts and wrote a post from the notes.
-- Judges were new subagents that read eight texts (drafts and real posts in random order) and gave each text a probability that a machine wrote it. No judge saw two versions of the same post.
-- Ten blogs were for development. Seven blogs stayed closed until the skill was final.
+A low distance means that the text is close to the measured habits of the blogger.
 
-**Result on the seven closed blogs** (14 posts, 3 ratings for each draft, 95% intervals by author)
+1. **The skill is better than a plain prompt** (14 of 14 posts), **but not better than the simple alternative**: give the model ten samples, and let it write three drafts and choose one blind (7 of 14 posts, same mean).
+2. The skill drafts are nearest to the blogger's measured habits, but the judges do not reward that.
+3. No arm comes near the real posts.
 
-| Text | Mean probability "machine" | Rated 50 or more |
-| :--- | ---: | ---: |
-| Real posts (26 posts, 128 ratings) | 4 (3 to 4) | 0% |
-| Skill | 40 (30 to 49) | 36% |
-| Same model with the same samples, no skill | 61 (58 to 63) | 90% |
-| Same model with a plain prompt | 72 (69 to 75) | 100% |
+**Why this differs from the development experiment.** An earlier test on the same 7 blogs, with other posts, gave 40 for the skill, 61 for one draft with samples, and 72 for a plain prompt. That test did not run the skill as a user does. An experiment script started each writer, and each writer read `SKILL.md` and did the checks itself. In the benchmark, the main agent writes its own summary of the skill as a prompt for each writer, with a long list of rules. We rated the old and the new skill drafts again in one panel: 50 for the old ones, 58 for the new ones, and 63 for the old drafts with samples only. So a part of the difference came from the set of texts in the panel, and a part probably comes from how the writers get their instructions. The posts were different, so this is not proof. The benchmark is the result that counts for users.
 
-The skill was better than both baselines on 14 of 14 posts. It did not reach the real posts: only 2 of 42 ratings of its drafts were as low as the highest rating of a real post (8).
+### Development Experiment
 
-**What worked and what did not** (development blogs, each row from one panel)
+These results come from the 10 development blogs and from the experiment script described above. Each row is from one panel.
 
 | Change | Effect on the mean rating |
 | :--- | :--- |
@@ -318,8 +336,8 @@ The last two rows had a good reason behind them. In a draft, 30% of the four-wor
 
 **Limits**
 
-- All judges are language models of the same family as the writer. No person took part. The numbers compare versions, and they do not predict what human readers say.
-- The means of different panels are not comparable, because judges rate a text against the others in the set. Compare only rows from one panel.
+- All judges are language models of the same family as the writer. No person took part. The benchmark can collect ratings from people, but nobody did this yet.
+- The readers that choose a draft are also models of this family, in the skill and in `samples-best-of-3`.
+- Means of different panels are not comparable, because judges rate a text against the others in the set.
 - We stopped after 18 of 20 planned rounds, because the last seven gave no improvement.
-- After the test on the closed blogs, we clarified `learn-voice.md` and Steps 1, 3, 4, and 6 of `SKILL.md`. We did not repeat the test with these changes.
-- The writer had only flat notes. Real notes with the user's own phrases can give better results, but we did not measure this.
+- The writer had only flat notes. Real notes with the user's own phrases can give other results.
