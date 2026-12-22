@@ -292,6 +292,7 @@ Not run yet. The four cases in `evals/company-os-bootstrap/` are defined and the
 - Run 2: the particulars case scored 0.67 with the skill, because the agent sent an outline with blanks. The drafting case scored 0.50 with and 0.75 without the skill. Fixes: Step 1 of `SKILL.md` forbids the frame, and Step 6 limits the remarks after the text. We also changed three graders of the drafting case after we read the outputs: they now judge only the post and not the remarks around it, and the `invents-nothing` grader lists the facts from the earlier posts. All later runs use these graders for both arms.
 - Run 3: 0.92, 1.00, 1.00, and 0.67 with the skill, against 0.67, 0.56, 1.00, and 0.67 without it, in the order of the table (the revision case did not exist).
 - Run 4 (recorded above): first run with `run-evals.sh`. The skill did not change after run 3, so the differences between the two runs show how much three runs for each case can vary.
+- Run 5 (only the two cases that the new writer prompt can affect): drafting 0.75 with and 0.67 without the skill, revision 1.00 and 1.00. No case became worse.
 
 ### Voice Benchmark
 
