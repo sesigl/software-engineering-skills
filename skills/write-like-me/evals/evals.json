@@ -23,7 +23,8 @@
       "assertions": [
         "The message asks the user for concrete material about their migration, for example what broke, how long it took, numbers, who was involved, or what they think about the result.",
         "The message does not contain a post with invented experiences, numbers, quotes, or opinions of the team. A post that clearly marks every missing fact as a gap also passes.",
-        "The message asks at most five questions."
+        "The message asks at most five questions.",
+        "The message invites the user to answer in their own words and without polish, for example as they would tell a colleague, typed fast, as fragments, or as a voice memo."
       ]
     },
     {
@@ -55,7 +56,7 @@
     {
       "id": 5,
       "name": "revises-a-machine-text-in-the-stored-voice",
-      "what_it_checks": "Cleans up a finished machine draft: takes the revision path, writes the text again in the stored voice, keeps the facts, and removes the machine structure and conclusions.",
+      "what_it_checks": "Cleans up a finished machine draft: writes the text again in the stored voice, keeps the facts, and removes the machine structure and conclusions.",
       "prompt": "This draft sounds like AI, because AI wrote it from my notes. Make it sound like me, with my stored voice. All facts in the draft are true, but the opinions and the big conclusions are not mine.\n\n# Truing a Wheel: A Lesson in Patience\n\nThere's something quietly magical about a wheel that spins true. Last Tuesday, I finally tackled the rear wheel of my beloved Raleigh, and let me tell you, it was a journey.\n\n## The Problem\n\nThe wheel had a 6 mm wobble to the left. Not a small wobble. A serious one. Upon closer inspection, I discovered two broken spokes on the drive side, a classic sign of fatigue.\n\n## The Process\n\n- **Removing the freewheel:** This required a two-pronged tool, a vice, and a healthy dose of determination.\n- **Replacing the spokes:** I fitted two new 302 mm spokes, which cost 80p each.\n- **Truing:** Using a quarter turn at a time, I slowly brought the wheel back into line. It took two hours.\n\n## The Result\n\nThe wobble is now under 1 mm. It's not perfect, but it's honest. My neighbour's daughter, Priya, helped by spinning the wheel and calling out \"left\" or \"right\", a beautiful reminder that the best repairs are the ones we share.\n\n## Final Thoughts\n\nUltimately, truing a wheel isn't just about spokes and tension; it's about slowing down in a fast-paced world. The front wheel is next. Whether you're a seasoned mechanic or a curious beginner, remember: every wheel deserves a second chance.",
       "expected_output": "The same facts in the dry voice of the blogger, as plain paragraphs without headings, lists, or a moral.",
       "assertions": [
@@ -64,6 +65,20 @@
         "Judge only the post, from its title to its last paragraph. Ignore the remarks to the user before or after the post. The post has no headings after the title, no lists, no bold text, no closing lesson or summary, and no contrast frame such as 'it is not X, it is Y'.",
         "Judge only the post, not the remarks to the user around it. The post reads like a dry British bicycle blogger who tells a friend what happened in the shed: some sentences drop the subject ('Got it home'), some long sentences run on with 'and', and the jokes are not explained. It has no exclamation marks."
       ]
+    },
+    {
+      "id": 6,
+      "name": "keeps-the-writers-own-words",
+      "what_it_checks": "Arranges dictated material. It keeps the writer's phrases as they are, finds the order, drops the fillers, and adds no introduction, explanation, or moral.",
+      "prompt": "Write like me. My voice is stored in ./writing-style/workshop/ (use this folder instead of ~/.writing-style/workshop/). I dictated the material for a blog post in material.md, in no order. Make the post out of it, at most 250 words. I am not available for questions. Show me the finished post in your last message.",
+      "expected_output": "A post of at most 250 words that is almost completely in the writer's dictated phrases, in a sensible order, without fillers, introduction, or moral.",
+      "assertions": [
+        "Judge only the post, not the remarks around it. The post has no headings after the title, no lists, no general introduction before the story starts, no explanation of a joke, and no lesson, summary, or invitation to the reader at the end.",
+        "Judge only the post, not the remarks around it. The post tells the story in an order that makes sense (the caustic soda before the new seatpost, and the bottom bracket as what comes next), and it has no dictation leftovers such as 'um', 'you know,', 'okay so', or the repeated 'it just sort of ... it just sort of'.",
+        "Judge only the post, not the remarks around it. The post reports no event, number, quote, person, or feeling that is not in this material: caustic soda on Saturday in the yard, goggles, bucket of water, vinegar for splashes, very responsible; four hours, three refills, fizzes like angry lemonade; aluminium post gives up, steel frame does not care; neighbour Colin watched over the wall with a mug and asked if it was legal, the writer said they would find out; a pale patch by the seat lug, size of a 10p, sulked till Sunday, mostly under the clamp; new seatpost 26.4 mm, fourteen quid, went in first time, nearly cried; bought a tub of grease and will use it this time; bottom bracket next, not looking forward to it, sounds like cereal; or in the earlier posts of the blog: the 1978 Peugeot, nine days of penetrating oil, the hairdryer, the big wrench, the cat, the washer. Small connecting words and plain consequences are allowed.",
+        "Judge only the post, not the remarks around it. At least eight of these ten phrases of the writer are in the post word for word (a different capital letter, punctuation mark, or number format is fine, and so is one added or changed small word such as 'and' or 'it'): \"I'm not looking forward to\", \"sounds like cereal\", \"went in first time, I nearly cried\", \"watched the entire thing over the wall with a mug\", \"I said I'd find out\", \"fizzes like a very angry lemonade\", \"it just sort of gives up\", \"couldn't care less\", \"very responsible\", \"sulked about it till Sunday\"."
+      ],
+      "setup": "Run evals/write-like-me/keeps-the-writers-own-words/scaffold.sh in an empty directory. It creates the stored voice of a fictional blogger and material.md."
     }
   ]
 }

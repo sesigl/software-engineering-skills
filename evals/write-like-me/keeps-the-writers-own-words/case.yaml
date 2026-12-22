@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: keeps-the-writers-own-words
+tags: [write-like-me]
+description: "Arranges dictated material. It keeps the writer's phrases as they are, finds the order, drops the fillers, and adds no introduction, explanation, or moral."
+execution:
+  runs: 3
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, "Bash(ls:*)"]
+  prompt: |
+    Write like me. My voice is stored in ./writing-style/workshop/ (use this folder instead of ~/.writing-style/workshop/). I dictated the material for a blog post in material.md, in no order. Make the post out of it, at most 250 words. I am not available for questions. Show me the finished post in your last message.
+context:
+  scaffold_script: scaffold.sh
