@@ -21,13 +21,14 @@ Use the voice of the user, or of a person who agreed to it. If the user asks for
 ## Choose the path
 
 - No style definition exists, or the user gives new samples: read [references/learn-voice.md](references/learn-voice.md) and do it first.
-- A definition exists: continue with Step 1.
+- The user has a finished text that must sound less like a machine: read [references/revise-text.md](references/revise-text.md).
+- A definition exists, and the user wants a new text: continue with Step 1.
 
 ## Step 1: Get the substance
 
 Generic content is the strongest machine signal, and only the writer can fix it. Ask the writer to ramble: rough notes, voice memos, and chat messages in their own words are better than an outline, because they contain phrases that nobody else would use. Keep those phrases in the text. Collect what the piece must contain: the point, the facts, the names and numbers, what happened, what they think, who reads it, and the length.
 
-If important material is missing, ask for it in one short message with at most five questions. Ask for particulars: "what did the error say?", "who was in the room?". If nobody can answer, write a shorter piece from what you have.
+If important material is missing, stop and ask for it before you write anything. Send one short message with at most five questions, each about one thing. Ask for particulars: "what did the error say?", "who was in the room?". Do not send an outline or a frame with blanks: people fill a frame with the same generic sentences that it already has. If the user says that nobody can answer, write a shorter piece from what you have.
 
 Never invent an experience, a quote, a number, or an opinion for the writer. It is their name on the text.
 
@@ -39,41 +40,41 @@ Read all of `STYLE.md`. Then read the two pairs that are closest to this piece: 
 
 Completion criterion: you can say what this writer does with a plain note most of the time.
 
-## Step 3: Write three drafts
+## Step 3: Write drafts on the writer's own structure
 
-Read [references/machine-signals.md](references/machine-signals.md). Then read the corrections in `STYLE.md` again. They were measured on this writer, so they win over the general rules here. They show a tendency, not a quota: apply one where the notes give it a natural place.
+Your own way to build a sentence and a paragraph is the machine signal, so borrow the building from the writer. Write three complete drafts from the notes: two by the first route with different paragraphs, and one by the second. Give each draft to its own subagent if you can, because a second draft in the same context copies the first one. Use the strongest model that you have: weaker models were caught far more often in tests.
 
-Write three complete drafts, each one fresh from the notes, without a look at the previous one. Do to these notes what the writer did to the notes in the pairs:
+1. **From paragraphs.** For each group of notes, find a paragraph in the samples that does the same job. Borrow its construction: sentence lengths, clause order, connectors, where the reaction is, how it stops. Look in all samples, and use at least three of them.
+2. **From one sample.** Take the one sample that is closest in kind and length. Walk through it from the first paragraph to the last, and give this post the same proportions: how long it waits before the point, which part swells, which part is one line, where it wanders off, how it leaves. Do not borrow its opening words or its jokes. The notes keep their order, so stretch or shrink the parts and not the sequence.
 
-- **Do not improve the order.** No stronger opening, no more logical place for a point. An aside in an odd position stays there. Lists, reviews, questions, and recipes keep their format.
-- **Put statements side by side.** Leave out the "because", "so", or "which means" that explains how two notes connect. Some notes share a sentence, some become a fragment, and one gets far more space than the others.
-- **Keep the exact term, change the flat wording.** Technical terms, compounds, and odd phrases in the notes probably come from the writer. Say the neutral wording between them as the writer would, with the writer's usual size of words.
-- **Say a joke in passing.** It is a few words inside a sentence, without a setup and without an explanation.
-- **Add no markers.** A pet phrase, an exclamation, or a closing question belongs in the text only where the notes hold that reaction. Stop at the last note, without a lesson.
+Follow the corrections in `STYLE.md`, each one where the notes give it a natural place. Beyond that:
 
-A new event, fact, quote, or opinion is invention. A reaction that the notes hold, at the writer's strength, is not.
+- Use this writer's words. Technical terms and odd phrases in the notes probably come from the writer: keep them. Replace the neutral wording between them.
+- A clipped note is not a clipped sentence. "Parking: hopeless" tempts you to write "As for parking, it was hopeless." The writer says it in passing, in a loose sentence with its neighbours: "we got there late because parking is always hopeless on a Saturday and then the soup was gone".
+- Keep the order of the notes, the strength of each claim, and the length (within 10%). Stop at the last note.
+- Never invent a fact, an event, an opinion, or words for a named person. Never copy eight words in a row from a sample.
 
 Completion criterion: three complete drafts are saved as separate files.
 
-## Step 4: Choose
+## Step 4: Check the facts and the alarms
 
-1. Run `python3 scripts/machine_score.py --samples ~/.writing-style/<voice>/samples <drafts>`. It shows how far each draft is from the writer's own texts. Reject a draft above 3. Below that, choose the draft that explains least and sounds least finished, and take blunter sentences from the others.
-2. If all drafts are above 3, look at the words that they use too much and too little. Many "it", "there's", "one", "so", "which is" and few nouns, "as", "-ing" openings, and parentheses mean small, spoken, tidy clauses. Write the worst paragraphs again with the sentence construction of a sample. Do not exchange single words.
-3. Run `python3 scripts/style_stats.py check --fingerprint ~/.writing-style/<voice>/fingerprint.json <draft>`. Remove machine phrases and sequences copied from the samples, except fixed formulas such as sign-offs. Correct a gross error in length or shape. Ignore the rest: the writer's own new posts have two to seven habits outside the range.
+1. Compare each draft with the notes. Delete each fact, event, and opinion that the notes do not hold, and add what is missing.
+2. Run `python3 scripts/style_stats.py check --fingerprint ~/.writing-style/<voice>/fingerprint.json <draft>`. Remove only machine phrases and sequences that are copied from the samples (fixed formulas such as sign-offs can stay).
+3. Run `python3 scripts/machine_score.py --samples ~/.writing-style/<voice>/samples <draft>`. It is an alarm and not a target. Below 3 it says nothing, so change nothing because of it. Above 3, the draft slid into small, chatty, tidy clauses ("it", "there's", "one", "so", "which is"): write its worst paragraphs again from the notes, each on the construction of a sample paragraph, until the score is below 3. Do not exchange single words, and ignore the topic words in its lists.
+4. Read the draft next to one sample. Where a sentence is more formal, more complete, or more careful than this writer would say it, say it as they would.
 
-Completion criterion: one draft with a score below 3, no copied sequences except formulas, and no invented facts.
+Do not rewrite a draft to improve any other number. In tests, that made the text stiff and not more human.
 
-## Step 5: Lineup test
+Completion criterion: each draft has no copied sequences except formulas, no invented facts, a score below 3, and the length of the notes.
 
-You cannot judge your own draft, so let a reader with a fresh context do it. Run `python3 scripts/lineup.py --samples ~/.writing-style/<voice>/samples --out <folder> <draft>`. Start a subagent that gets only the folder and the prompt in [references/blind-reader.md](references/blind-reader.md).
+## Step 5: Let blind readers choose
 
-- The reader picks a real sample: the draft passes.
-- The reader picks the draft: repair the quoted places and the same weakness in other places. Prefer to delete or to go back to a blunter earlier version. A repair that adds words usually makes it worse. Then test once more with a new reader.
+You cannot judge your own drafts. For each draft, run `python3 scripts/lineup.py --samples ~/.writing-style/<voice>/samples --out <folder> <draft>` twice, with a new folder each time. Start one new subagent for each folder. It gets only the folder and the prompt in [references/blind-reader.md](references/blind-reader.md). The draft with the lowest mean rating wins. In tests, these ratings agreed with independent judges, and the draft that they chose was close to the best one. Without subagents, read a sample, then the drafts, and take the one where you hear the writer think.
 
-Stop after two readers. Without subagents, read one sample and then the draft, and mark what a stranger would mark.
+Do not edit a draft to answer the readers, and do not tell a new writer what they objected to. In tests, both made the text easier to catch. If every draft has a mean above 60, tell the writer which notes are dry, ask for the story behind them, and draft again.
 
-Completion criterion: a reader picked a real sample, or two readers were used and their quoted places are repaired.
+Completion criterion: the draft with the lowest mean rating is chosen, and its text is unchanged since the readers read it.
 
 ## Step 6: Deliver
 
-Give the text. Then list separately, in a few lines, any gap where a detail from the writer would help. If they change the text, compare their version with yours and add what you learn to `STYLE.md`.
+Give the text first. After it, write at most three short lines: anything in the text that did not come from the notes (say from which sample it comes), and the one or two details from the writer that would help most. Do not describe how you made it. If they change the text, compare their version with yours and add what you learn to `STYLE.md`.

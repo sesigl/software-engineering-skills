@@ -1,6 +1,6 @@
 {
   "name": "software-engineering-skills",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "High-signal software engineering skills for AI coding agents: interactive assisted PR reviews, code architecture, engineering workflows, and agent-run company operating systems",
   "author": {
     "name": "Sebastian Sigl",

@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: drafts-in-the-stored-voice-from-notes
+tags: [write-like-me]
+description: "Drafts from notes with a stored voice. It loads the style definition and samples, keeps every fact, invents nothing, and gives a text that has the habits of the writer and no machine signals."
+execution:
+  runs: 3
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, "Bash(python3:*)", "Bash(ls:*)"]
+  prompt: |
+    Write like me. My voice is stored in ./writing-style/workshop/ (use this folder instead of ~/.writing-style/workshop/). Turn my notes in notes.md into a post of about 300 words for my blog. I am not available for questions, so work with what is there. Show me the finished post in your last message.
+
+    Sandbox notes: you cannot start subagents here. Read the drafts yourself in place of the blind readers.
+context:
+  scaffold_script: scaffold.sh

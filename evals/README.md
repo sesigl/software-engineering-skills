@@ -63,6 +63,16 @@ The scaffold and extend case prompts carry a "sandbox notes" block, as for `agen
 
 The extend case's `scaffold.sh` builds a finished core: it copies the shipped scripts from `skills/company-os-bootstrap/scripts/` of this repository and runs `make check` before the first commit. If the core fails, the scaffold stops.
 
+### write-like-me
+
+The cases need a sandbox backend for `Bash` (on Linux: `bubblewrap` and `socat`). Without it, each run stops with 0 turns and an error, but the suite still ends with exit code 0, so check the turn counts:
+
+```bash
+claude plugin eval . --trust-plugin --tag write-like-me --scaffold --allow-tools Bash Write Edit --judge-model sonnet --runs 3 -j 4 --no-publish --threshold 0 --max-cost-usd 40
+```
+
+The drafting case's `scaffold.sh` builds the voice folder of an invented bicycle blogger and a file with notes. The case cannot start subagents, so the agent reads its drafts itself in place of the blind readers.
+
 ## Write Graders
 
 - A grader of `type: llm` sees only the last message by default. Write criteria that the last message can prove.

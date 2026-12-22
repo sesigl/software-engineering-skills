@@ -4,7 +4,7 @@
 Uses only the Python standard library and makes no network calls.
 
   style_stats.py build --out fingerprint.json samples/*.md
-  style_stats.py check --fingerprint fingerprint.json draft.md
+  style_stats.py check --fingerprint fingerprint.json [--notes notes.md] draft.md
   style_stats.py check --fingerprint fingerprint.json --json draft.md
 
 `build` stores the author's normal range for each habit. `check` reports the habits
@@ -156,7 +156,25 @@ def z_score(value, row):
     return (value - row["mean"]) / max(row["sd"], 0.12 * abs(row["mean"]), 0.6)
 
 
-def check(path, fp):
+def notes_wording(words, notes, size=4):
+    """Longest word runs that a draft shares with the notes, without runs that are mostly function words."""
+    own = ngrams(features(Path(notes).read_text(encoding="utf-8"))[2], size)
+    runs, i = [], 0
+    while i <= len(words) - size:
+        j = i
+        while j <= len(words) - size and " ".join(words[j:j + size]) in own:
+            j += 1
+        if j > i:
+            run = words[i:j + size - 1]
+            if sum(w not in FUNCTION_WORDS for w in run) >= 2:
+                runs.append(" ".join(run))
+            i = j + size - 1
+        else:
+            i += 1
+    return runs
+
+
+def check(path, fp, notes=None):
     raw = Path(path).read_text(encoding="utf-8")
     feats, fwords, words = features(raw)
     rows = []
@@ -178,7 +196,7 @@ def check(path, fp):
             shared = ngrams(words, size) & ngrams(features(Path(sample).read_text(encoding="utf-8"))[2], size)
             copied += [{"sample": Path(sample).name, "words": s} for s in sorted(shared)]
     fz = [abs(z_score(v, fp["function_words"][k])) for k, v in fwords.items()]
-    return {"words": len(words), "habit_distance": round(st.mean(min(abs(r["z"]), 4) for r in rows), 3),
+    return {"words": len(words), "from_notes": notes_wording(words, notes) if notes else [], "habit_distance": round(st.mean(min(abs(r["z"]), 4) for r in rows), 3),
             "function_word_distance": round(st.mean(min(z, 4) for z in fz), 3),
             "outside_range": sorted(outside, key=lambda r: -abs(r["z"])), "machine_phrases": phrases, "copied": copied}
 
@@ -191,6 +209,7 @@ def main():
     b.add_argument("samples", nargs="+")
     c = sub.add_parser("check")
     c.add_argument("--fingerprint", required=True)
+    c.add_argument("--notes", help="file with the notes: lists wording that the draft only copied from them")
     c.add_argument("--json", action="store_true")
     c.add_argument("draft")
     a = ap.parse_args()
@@ -201,7 +220,7 @@ def main():
         for k, r in fp["features"].items():
             print(f"{k:46} mean {r['mean']:7.1f}   range {r['min']:.1f} to {r['max']:.1f}")
         return
-    r = check(a.draft, json.loads(Path(a.fingerprint).read_text(encoding="utf-8")))
+    r = check(a.draft, json.loads(Path(a.fingerprint).read_text(encoding="utf-8")), a.notes)
     if a.json:
         print(json.dumps(r, indent=1, ensure_ascii=False))
         return
@@ -221,6 +240,11 @@ def main():
         print(f"  {x['sample']}: {x['words']}")
     if not r["copied"]:
         print("  none")
+    if a.notes:
+        rate = 1000 * len(r["from_notes"]) / max(r["words"], 1)
+        print(f"\nWording taken from the notes ({len(r['from_notes'])} runs of 4+ words, {rate:.0f} per 1000 words):")
+        for x in r["from_notes"]:
+            print(f"  {x}")
 
 
 if __name__ == "__main__":
