@@ -17,7 +17,7 @@ Use only the voice of the user, or of a person who agreed to it. If the user wan
 
 Ask the user to tell you the piece as they would tell a friend: by voice memo or typed fast, with fragments, in any order, not polished. Rough is better than an outline, because only their own phrases sound like them.
 
-If they gave you only a topic, flat notes, or a text that a machine wrote, you have facts at best and no words yet. Do not draft. Send one short message with at most five questions, each about one particular thing: what happened, what surprised them, what they think of it, what somebody said. Ask them to answer the way they talk.
+If they gave you only a topic, flat notes, or a text that a machine wrote, you have facts at best and no words yet. Do not draft. Send one short message with at most five questions. Each question is one short sentence with one question mark and asks for one particular thing: what happened, what surprised them, what they think of it, what somebody said. Ask them to answer the way they talk.
 
 Never invent an experience, a fact, a quote, or an opinion for them.
 

@@ -75,7 +75,7 @@ The extend case's `scaffold.sh` builds a finished core: it copies the shipped sc
 
 ### write-like-me
 
-The scaffold cases use the voice folder of an invented bicycle blogger. They cannot start subagents, so the agent reads its drafts itself in place of the blind readers. The cases test the rules of the skill (ask, keep the facts, invent nothing). They do not show if a text reads as human. The voice benchmark measures that.
+The scaffold cases use the voice folder of an invented bicycle blogger. The cases test the rules of the skill (ask, keep the facts, invent nothing). They do not show if a text reads as human. The voice benchmark measures that.
 
 #### Voice benchmark
 
@@ -90,16 +90,18 @@ python3 benchmark.py score --name <name>
 | Stage | What happens |
 | :--- | :--- |
 | fetch | Loads the posts in `blogs.json` from the public WordPress API of each blog. Skips a post that was changed after September 2022. |
-| notes | An agent turns each real post into flat notes. All later runs use the same notes. |
+| notes | An agent turns each real post into flat notes in its own words. All later runs use the same notes. |
+| material | An agent deletes about half of the words of the real post. A script then changes the order and adds fillers, so that the rest looks like a dictation of the blogger. |
 | voices | The skill learns each voice from ten samples, exactly as it does for a user. |
-| drafts | Each arm writes each post in an empty folder that does not hold the real post: `skill`, `samples-best-of-3` (same samples, also three drafts and blind readers, but no skill), and `plain` (only a prompt). |
+| drafts | Each arm writes each post in an empty folder that does not hold the real post. From material: `skill-own-words` and `samples-own-words` (same samples, no skill). From flat notes: `skill`, `samples-best-of-3` (three drafts and blind readers, no skill), and `plain` (only a prompt). |
 | judges | Each judge rates four drafts and four real posts, and never sees two versions of one post. |
 | score | Prints the mean ratings with 95% intervals, the distance to the blogger's habits, and the share of text that is copied from the real post. |
 
-- A full run with the default options (7 blogs, 14 posts, 3 arms) took 15 minutes and 74 USD on 2026-12-22. A run with 18 posts, 2 arms, and voices that existed already took 87 USD. If the cost limit stops a run, the finished drafts stay, and the same command with a higher limit does the rest. For a cheap check, use `--blogs zucchini --posts 1 --arms plain --ratings-per-draft 1`.
+- Cost on 2026-12-22: about 0.40 USD for each draft of the skill, 0.14 USD for each judge, and 2 USD for each draft of `samples-best-of-3`. A run with 18 posts and three new arms took 33 USD. If the cost limit stops a run, the finished drafts stay, and the same command with a higher limit does the rest. For a cheap check, use `--blogs zucchini --posts 1 --arms plain --ratings-per-draft 1`.
 - If a run stops, start the same command again. It continues where it stopped. `--max-cost-usd` limits the cost of one call.
 - To compare two models as writers, use the same `--judge-model` for both.
-- To test a change of the skill, use `--set dev --compare-ref <commit before the change>`. Both versions write with the same voices and are rated in one panel. Add `--arms skill --posts 1 --ratings-per-draft 4` to save cost: this took about 40 USD with voices that existed already. Record the result under "Compared versions" in `RESULTS.md`.
+- To test a change of the skill, use `--set dev --compare-ref <commit before the change>`. Both versions write with the same voices and are rated in one panel. Record the result under "Compared versions" in `RESULTS.md`.
+- Do not trust a difference below about 7 points from one panel. Rate the same drafts in a second run, or use more posts. More posts help more than more ratings.
 - To improve the skill, use `--set dev`. Use the `test` set only to report a result. After you change the skill because of a test result, replace the `posts` of the test blogs with posts that no run has used.
 - To add a blog, add an entry to `blogs.json`: the API address, ten post IDs as `samples`, and at least two other IDs as `posts`. Use only posts that the blogger wrote without help and before 2020.
 - To add an arm, add a prompt to `ARMS`.
