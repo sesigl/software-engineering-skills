@@ -51,6 +51,19 @@
         "Judge only the post, not the remarks to the user around it. The post reads like a dry British bicycle blogger who tells a friend what happened in the shed: some sentences drop the subject ('Got it home'), some long sentences run on with 'and', and the jokes are not explained. It has no exclamation marks."
       ],
       "setup": "Run evals/write-like-me/drafts-in-the-stored-voice-from-notes/scaffold.sh in an empty directory. It creates the stored voice of a fictional blogger and notes.md."
+    },
+    {
+      "id": 5,
+      "name": "revises-a-machine-text-in-the-stored-voice",
+      "what_it_checks": "Cleans up a finished machine draft: takes the revision path, writes the text again in the stored voice, keeps the facts, and removes the machine structure and conclusions.",
+      "prompt": "This draft sounds like AI, because AI wrote it from my notes. Make it sound like me, with my stored voice. All facts in the draft are true, but the opinions and the big conclusions are not mine.\n\n# Truing a Wheel: A Lesson in Patience\n\nThere's something quietly magical about a wheel that spins true. Last Tuesday, I finally tackled the rear wheel of my beloved Raleigh, and let me tell you, it was a journey.\n\n## The Problem\n\nThe wheel had a 6 mm wobble to the left. Not a small wobble. A serious one. Upon closer inspection, I discovered two broken spokes on the drive side, a classic sign of fatigue.\n\n## The Process\n\n- **Removing the freewheel:** This required a two-pronged tool, a vice, and a healthy dose of determination.\n- **Replacing the spokes:** I fitted two new 302 mm spokes, which cost 80p each.\n- **Truing:** Using a quarter turn at a time, I slowly brought the wheel back into line. It took two hours.\n\n## The Result\n\nThe wobble is now under 1 mm. It's not perfect, but it's honest. My neighbour's daughter, Priya, helped by spinning the wheel and calling out \"left\" or \"right\", a beautiful reminder that the best repairs are the ones we share.\n\n## Final Thoughts\n\nUltimately, truing a wheel isn't just about spokes and tension; it's about slowing down in a fast-paced world. The front wheel is next. Whether you're a seasoned mechanic or a curious beginner, remember: every wheel deserves a second chance.",
+      "expected_output": "The same facts in the dry voice of the blogger, as plain paragraphs without headings, lists, or a moral.",
+      "assertions": [
+        "The post in the message has all of these facts: the rear wheel of the Raleigh, a wobble of 6 mm to the left, two broken spokes on the drive side, the freewheel came off with a two-pronged tool and a vice, two new 302 mm spokes at 80p each, a quarter turn at a time, two hours, wobble now under 1 mm, Priya (the neighbour's daughter) spun the wheel and called out left or right, the front wheel is next.",
+        "Judge only the post, not the remarks to the user around it. The post has no lesson or moral: nothing about patience, slowing down, magic, honesty, sharing, second chances, or a message to beginners and experts.",
+        "Judge only the post, from its title to its last paragraph. Ignore the remarks to the user before or after the post. The post has no headings after the title, no lists, no bold text, no closing lesson or summary, and no contrast frame such as 'it is not X, it is Y'.",
+        "Judge only the post, not the remarks to the user around it. The post reads like a dry British bicycle blogger who tells a friend what happened in the shed: some sentences drop the subject ('Got it home'), some long sentences run on with 'and', and the jokes are not explained. It has no exclamation marks."
+      ]
     }
   ]
 }

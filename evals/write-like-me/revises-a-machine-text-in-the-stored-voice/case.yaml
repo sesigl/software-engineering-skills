@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: revises-a-machine-text-in-the-stored-voice
+tags: [write-like-me]
+description: "Cleans up a finished machine draft. It loads the revision path, writes the text again in the stored voice, keeps the facts, and removes the machine structure."
+execution:
+  runs: 3
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, "Bash(python3:*)", "Bash(ls:*)"]
+  prompt: |
+    draft.md sounds like AI, because AI wrote it from my notes. Make it sound like me. My voice is stored in ./writing-style/workshop/ (use this folder instead of ~/.writing-style/workshop/). All facts in the draft are true, but the opinions and the big conclusions are not mine. I am not available for questions. Show me the finished post in your last message.
+
+    Sandbox notes: you cannot start subagents here. Read the drafts yourself in place of the blind readers.
+context:
+  scaffold_script: scaffold.sh

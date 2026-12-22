@@ -89,7 +89,9 @@ software-engineering-skills/
 │   └── workflows/
 │       └── validate.yml                  # CI validation for skills and manifests
 ├── scripts/
-│   └── validate-skills.sh                # Local & CI validator: Agent Skills spec, manifests, skill READMEs
+│   ├── validate-skills.sh                # Local & CI validator: Agent Skills spec, manifests, skill READMEs
+│   ├── run-evals.sh                      # Runs the plugin evals of one skill or all skills, for any model
+│   └── eval-report.py                    # Prints an eval result as a section for evals/RESULTS.md
 ├── skills/
 │   └── <skill-name>/                     # agent-first-repo-setup, assisted-pr-review, company-os-bootstrap, teach-me, write-like-me
 │       ├── SKILL.md                      # Primary skill steps and completion criteria
@@ -99,9 +101,10 @@ software-engineering-skills/
 │       └── evals/
 │           └── evals.json                # Portable eval scenarios (skill-creator format)
 ├── evals/
-│   ├── README.md                         # How to run and write plugin evals
+│   ├── README.md                         # How to run, repeat for a new model, and extend the evals
 │   ├── RESULTS.md                        # Latest recorded eval scores
-│   └── <skill-name>/<case>/              # case.yaml, scaffold.sh, graders/ for `claude plugin eval`
+│   ├── <skill-name>/<case>/              # case.yaml, scaffold.sh, graders/ for `claude plugin eval`
+│   └── <skill-name>/benchmark/           # Optional larger measurement (write-like-me)
 ├── CLAUDE.md                             # Concise repository instructions for agents
 ├── CONTRIBUTING.md                       # Skill authoring and review guidelines
 ├── LICENSE                               # MIT License

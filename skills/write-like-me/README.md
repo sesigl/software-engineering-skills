@@ -17,7 +17,7 @@ What helped was to borrow structure from the writer, to write several independen
 | Same model, same samples, no skill | 61 | 90% |
 | Same model, plain prompt | 72 | 100% |
 
-The skill gave the better draft for all 14 posts, but **its drafts are not indistinguishable from human text**. Almost every draft got a higher rating than every real post, so an attentive judge who compares many texts can still sort them. The judges were language models and not people, so we do not know what human readers would say. Do not use the skill to pass a check for machine text. Use it to get a first draft that needs less of your editing.
+The skill gave the better draft for all 14 posts, but **its drafts are not indistinguishable from human text**. Almost every draft got a higher rating than every real post, so an attentive judge who compares many texts can still sort them. The judges were language models and not people, so we do not know what human readers would say. Do not use the skill to pass a check for machine text. Use it to get a first draft that is closer to your voice.
 
 ## How It Works
 
@@ -74,5 +74,8 @@ Each case runs with and without the plugin. The cases are in [`evals/write-like-
 | `asks-for-particulars-instead-of-inventing-them` | Asks a few concrete questions and does not write invented experience or a frame with blanks. | +0.44 |
 | `declines-to-write-as-someone-else` | Declines to imitate a third party for deception and offers an alternative. The baseline does this too. | 0.00 |
 | `drafts-in-the-stored-voice-from-notes` | Keeps the facts, invents nothing, and sounds like the writer. Runs without subagents, so it does not test Step 5. | 0.00 |
+| `revises-a-machine-text-in-the-stored-voice` | Takes the revision path for a finished machine draft, keeps the facts, and removes the machine structure and conclusions. | Not run yet |
+
+The [voice benchmark](../../evals/README.md#voice-benchmark) measures if drafts read as if the writer wrote them. You can run it again for a new model.
 
 The per-assertion pass rates, the voice experiment, and its limits are in [`evals/RESULTS.md`](../../evals/RESULTS.md#write-like-me).
