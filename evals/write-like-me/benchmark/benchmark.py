@@ -299,11 +299,11 @@ def score(a):
         by[r["arm"]][r["blog"], r["post"]].append(r["p_machine"])
     rng = random.Random(1)
 
-    def interval(posts):  # bootstrap over blogs, because posts of one blog are not independent
+    def interval(posts, digits=0):  # bootstrap over blogs, because posts of one blog are not independent
         names = sorted({k for k, _ in posts})
         g = {n: [st.mean(v) for (k, _), v in posts.items() if k == n] for n in names}
         m = sorted(st.mean(x for n in rng.choices(names, k=len(names)) for x in g[n]) for _ in range(4000))
-        return f"{m[100]:.0f} to {m[3899]:.0f}"
+        return f"{m[100]:.{digits}f} to {m[3899]:.{digits}f}"
     cfg, close = json.load(open(f"{out}/config.json")), closeness(a.name)
     c = cfg["run"]
     print(f"\n- Commit: {cfg['commit']}\n- Claude Code: {cfg['claude']}\n- Writer: {c['model'] or 'default model'}, "
@@ -317,9 +317,9 @@ def score(a):
         print(f"| {arm} | {len(p)} | {st.mean(st.mean(v) for v in p.values()):.0f} ({interval(p)}) | "
               f"{100 * st.mean(v >= 50 for v in x):.0f}% | {h:.2f} | {f:.2f} | {'-' if arm == 'real post' else f'{r:.1f}%'} |")
     for arm in [x for x in ARMS if x in by and x != "skill" and "skill" in by]:
-        same = [k for k in by["skill"] if k in by[arm]]
-        better = sum(st.mean(by["skill"][k]) < st.mean(by[arm][k]) for k in same)
-        print(f"\nThe skill was better than {arm} on {better} of {len(same)} posts.", end="")
+        diff = {k: [st.mean(by["skill"][k]) - st.mean(by[arm][k])] for k in by["skill"] if k in by[arm]}
+        print(f"\nskill minus {arm}: {st.mean(v[0] for v in diff.values()):+.1f} ({interval(diff, 1)}), "
+              f"lower for the skill on {sum(v[0] < 0 for v in diff.values())} of {len(diff)} posts.", end="")
     print()
 
 
