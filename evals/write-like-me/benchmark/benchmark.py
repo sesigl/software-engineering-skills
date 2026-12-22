@@ -164,10 +164,12 @@ def tidy(t):
 def panels(drafts, humans, reps, seed, nd=4, nh=4):
     """Mix drafts and real posts. No judge gets two versions of one post, or more than two drafts of one blog."""
     rng = random.Random(seed)
+    versions = collections.Counter(x[1:3] for x in drafts)  # each version of a post needs its own judge
+    count = max(-(-len(drafts) * reps // nd), reps * max(versions.values()))
     for _ in range(20000):
         pool = drafts * reps
         rng.shuffle(pool)
-        sets = [[] for _ in range(-(-len(pool) // nd))]
+        sets = [[] for _ in range(count)]
         for x in pool:
             free = [s for s in sets if len(s) < nd and all(x[1:3] != y[1:3] for y in s)
                     and sum(x[1] == y[1] for y in s) < 2]
