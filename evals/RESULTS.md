@@ -296,11 +296,36 @@ Not run yet. The four cases in `evals/company-os-bootstrap/` are defined and the
 
 ### Voice Benchmark
 
+#### Run 2: the current skill against best of three drafts
+
+- Date: 2026-12-22
+- Commit: 594ef73
+- Command: `python3 benchmark.py run --name 2026-12-22-best-of-3 --posts 3 --arms skill,samples-best-of-3 --ratings-per-draft 4` in `evals/write-like-me/benchmark/`
+- Claude Code: 2.1.355. Writer and judges: default model of the session
+- 7 test blogs, 18 posts that no earlier run had used, 288 ratings. The voices are the ones from run 1
+
+| Text | Posts | Mean probability "machine" (95%) | Rated 50 or more | Habit distance | Function-word distance | Copied from the real post |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| real post | 18 | 5 (4 to 6) | 0% | 0.90 | 0.91 | - |
+| skill | 18 | 54 (50 to 57) | 78% | 0.75 | 0.81 | 1.1% |
+| samples-best-of-3 | 18 | 59 (56 to 62) | 99% | 0.90 | 0.90 | 1.1% |
+
+`samples-best-of-3` is the simple alternative: give the model ten samples, let it write three drafts, and let it choose one blind.
+
+1. **The skill is better than the simple alternative**: -5.4 (95% interval -7.4 to -3.1), lower on 14 of 18 posts and on 6 of 7 blogs. We set the rule before the run: the skill wins only if this interval excludes zero.
+2. The result does not depend on one blog. If one blog is left out, the difference is between -4.8 and -6.5.
+3. **The gain is small.** Judges still rate 78% of the skill drafts as "machine" (50 or more), and no real post.
+4. The run stopped at its cost limit of 80 USD before the judges started. We ran the judges after that with a new limit. No rating was known at that time. The total cost was 87 USD.
+
+The posts of this run are now used. Replace them in `blogs.json` before the next reported run. `gwarlingo` and `legalnomads` have few unused posts left.
+
+#### Run 1: the skill before the change of the writer prompt
+
 - Date: 2026-12-22
 - Command: `python3 benchmark.py run --name 2026-12-22 --jobs 8` in `evals/write-like-me/benchmark/`
 - Claude Code: 2.1.355. Writer and judges: default model of the session
 - 7 test blogs, 14 posts that no earlier run had used, 254 ratings
-- Skill version: before the change in "Compared versions" below
+- Skill version: before the change in "Compared versions" below. In this version, the skill had no advantage over `samples-best-of-3`
 
 | Text | Posts | Mean probability "machine" (95%) | Rated 50 or more | Habit distance | Function-word distance | Copied from the real post |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -325,7 +350,7 @@ Each row compares two versions of the skill on the 10 development blogs in one p
 | :--- | :--- | ---: | ---: | ---: | ---: |
 | 2026-12-22 | Each writer gets a short fixed prompt and reads `SKILL.md`, in place of a summary by the main agent | 53 | 47 | -5.5 (-9.7 to -0.8) | 8 of 10 posts |
 
-The gain is small, and the evidence is weak (one post for each blog, sign-flip test p = 0.05). We kept the change. The test blogs were not run again, so we do not know if the skill is now better than `samples-best-of-3`.
+The gain is small, and the evidence is weak (one post for each blog, sign-flip test p = 0.05). We kept the change. Run 2 above agrees with it: the skill was level with `samples-best-of-3` before the change and is better after it. The two runs used different posts, so this is not a direct proof.
 
 ### Development Experiment
 

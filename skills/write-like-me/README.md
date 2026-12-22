@@ -8,17 +8,16 @@ A list of forbidden words does not make a text sound human. In 18 rounds of test
 
 In these tests, it helped to borrow structure from the writer, to write several independent drafts, and to let readers who do not know the draft choose one. The skill does these three things and little else.
 
-**What to expect.** The [voice benchmark](../../evals/README.md#voice-benchmark) runs the skill as a user does. Blind judges gave these mean probabilities that a machine wrote the text (7 blogs, 14 posts):
+**What to expect.** The [voice benchmark](../../evals/README.md#voice-benchmark) runs the skill as a user does. Blind judges gave these mean probabilities that a machine wrote the text (7 blogs, 18 posts):
 
 | Text | Mean | Called "machine" (50 or more) |
 | :--- | ---: | ---: |
 | Real posts | 5 | 0% |
-| Drafts with this skill | 58 | 90% |
-| Same model, same samples, best of three drafts, no skill | 58 | 86% |
-| Same model, plain prompt | 73 | 100% |
+| Drafts with this skill | 54 | 78% |
+| Same model, same samples, best of three drafts, no skill | 59 | 99% |
 
-- The skill is better than a plain prompt. It is **not** better than a good prompt with ten samples and a blind choice between three drafts.
-- After this run, we changed how the skill instructs its writers. On 10 other blogs, this lowered the mean from 53 to 47. The table above was not measured again.
+- The skill is a little better than a good prompt with ten samples and a blind choice between three drafts (difference -5.4, 95% interval -7.4 to -3.1).
+- It is clearly better than a plain prompt. An earlier run with an older version of the skill gave 58 for the skill and 73 for a plain prompt.
 - **Its drafts are not indistinguishable from human text.** Do not use the skill to pass a check for machine text.
 - What it adds is a stored voice that you can use again, questions in place of invented facts, and local checks for copied phrases.
 - The judges were language models and not people, so we do not know what human readers would say.
