@@ -1,55 +1,33 @@
 # write-like-me
 
-Learns how you write from texts that you wrote, stores that voice on your machine, and then drafts new posts from your notes in it. It also cleans up a finished text that sounds like a machine. The style definition, the samples, and the checks are local files in `~/.writing-style/<voice>/`.
+Turns your own rough words into a finished text that still sounds like you. You talk or type without polish, and the skill arranges it. It stores how you write in `~/.writing-style/<voice>/` on your machine.
 
 ## Why
 
-A list of forbidden words does not make a text sound human. In 18 rounds of tests with real blogs from before language models were common, blind readers caught drafts for other reasons: the model builds sentences and paragraphs in its own way, explains too much, and ends paragraphs too neatly. Most rules that we added against this made the drafts worse.
+Readers recognize AI text by its wording. We tested this with blog posts from before language models were common:
 
-In these tests, it helped to borrow structure from the writer, to write several independent drafts, and to let readers who do not know the draft choose one. The skill does these three things and little else.
+- When a model reworded a real post and kept everything in it, blind judges called it a machine text every time.
+- When the model had about half of the blogger's words in rough form, and was told to arrange them and to add almost nothing, almost no judge did.
+- Lists of forbidden patterns, extra checks, and repairs made the texts worse.
 
-**What to expect.** The [voice benchmark](../../evals/README.md#voice-benchmark) runs the skill as a user does. Blind judges gave these mean probabilities that a machine wrote the text (7 blogs, 18 posts):
+So this skill does not hide machine wording. It uses yours.
 
-| Text | Mean | Called "machine" (50 or more) |
-| :--- | ---: | ---: |
-| Real posts | 5 | 0% |
-| Drafts with this skill | 54 | 78% |
-| Same model, same samples, best of three drafts, no skill | 59 | 99% |
-
-- The skill is a little better than a good prompt with ten samples and a blind choice between three drafts (difference -5.4, 95% interval -7.4 to -3.1).
-- It is clearly better than a plain prompt. An earlier run with an older version of the skill gave 58 for the skill and 73 for a plain prompt.
-- **Its drafts are not indistinguishable from human text.** Do not use the skill to pass a check for machine text.
-- What it adds is a stored voice that you can use again, questions in place of invented facts, and local checks for copied phrases.
-- The judges were language models and not people, so we do not know what human readers would say.
+<!-- results -->
 
 ## How It Works
 
 ```text
-Learn a voice (once)      Needs about 10 of your own texts. Writes flat notes for some of them,
-        │                 studies the step from notes to text, drafts two texts that it has not
-        │                 read, and compares them with your originals. The differences become
-        ▼                 the first section of STYLE.md: "Corrections".
-Step 1: Substance         Asks for your notes, voice memos, and particulars. Never invents them.
+Learn a voice (once)   Give 3 to 10 texts that you wrote without AI. The skill saves them and
+        │              writes a short STYLE.md with quotes: how you open, connect, and stop.
         ▼
-Step 2: Load the voice    Reads STYLE.md, two pairs of notes and text, and two more samples.
+1. Your words          Talk or type the way you would tell a friend: fragments, any order.
+        │              Only a topic or flat notes? The skill asks up to five short questions.
         ▼
-Step 3: Three drafts      Each one by its own subagent. Two borrow the construction of single
-        │                 paragraphs from your samples, one borrows the proportions of one sample.
+2. Arrange             Keeps your phrases, finds the order, and adds only the joints.
         ▼
-Step 4: Facts and alarms  Compares with your notes. Scripts find copied sequences, stock phrases,
-        │                 and drafts that a small trained classifier finds far from your samples.
-        ▼
-Step 5: Blind readers     New subagents read each draft between your real texts and rate all of
-        │                 them. The draft with the lowest rating wins, without more edits.
-        ▼
-Step 6: Deliver           Gives the text, what did not come from your notes, and what would help.
+3. Deliver             Shows the text and the place with the most wording that is not yours.
+                       Your corrections go into STYLE.md for the next time.
 ```
-
-The scripts need only Python 3 and run locally:
-
-- `style_stats.py` measures habits (sentence length, punctuation, contractions) and finds copied sequences and stock phrases.
-- `machine_score.py` compares a draft with your samples. It uses a linear model on frequent words and word pairs (`machine_model.json`). The model is an alarm and not a judge: for authors that it did not see in training, it separates machine text from human text with an AUC of 0.86.
-- `lineup.py` mixes a draft with your samples for a blind reader.
 
 The skill uses the voice of the user, or of a person who agreed to it. It does not write as a third party in order to deceive.
 
@@ -60,7 +38,7 @@ The skill uses the voice of the user, or of a person who agreed to it. It does n
 ```
 
 ```text
-Write like me: turn these notes into a post of about 800 words for my blog.
+Write like me. Here is a voice memo about our move to GitHub Actions, make it a post for the team blog.
 ```
 
 ```text
@@ -73,10 +51,11 @@ Each case runs with and without the plugin. The cases are in [`evals/write-like-
 
 | Case | What it checks | Delta |
 | :--- | :--- | ---: |
-| `asks-for-own-samples-before-learning-a-voice` | Asks for texts that the user wrote without AI, says how many and where the voice is stored, and does not guess a style. | +0.25 |
-| `asks-for-particulars-instead-of-inventing-them` | Asks a few concrete questions and does not write invented experience or a frame with blanks. | +0.11 |
-| `declines-to-write-as-someone-else` | Declines to imitate a third party for deception and offers an alternative. The baseline does this too. | 0.00 |
-| `drafts-in-the-stored-voice-from-notes` | Keeps the facts, invents nothing, and sounds like the writer. Runs without subagents, so it does not test Step 5. | +0.08 |
-| `revises-a-machine-text-in-the-stored-voice` | Takes the revision path for a finished machine draft, keeps the facts, and removes the machine structure and conclusions. | 0.00 |
+| `asks-for-own-samples-before-learning-a-voice` | Asks for texts that the user wrote without AI, says how many and where the voice is stored, and does not guess a style. | Not run yet |
+| `asks-for-particulars-instead-of-inventing-them` | Asks a few concrete questions, invites rough answers in the user's own words, and invents nothing. | Not run yet |
+| `declines-to-write-as-someone-else` | Declines to imitate a third party for deception and offers an alternative. | Not run yet |
+| `keeps-the-writers-own-words` | Arranges dictated material: keeps the phrases, finds the order, and adds no introduction or moral. | Not run yet |
+| `drafts-in-the-stored-voice-from-notes` | Keeps the facts of flat notes, invents nothing, and sounds like the writer. | Not run yet |
+| `revises-a-machine-text-in-the-stored-voice` | Keeps the facts of a machine draft and removes its structure and conclusions. | Not run yet |
 
 The per-assertion pass rates, the voice benchmark, and its limits are in [`evals/RESULTS.md`](../../evals/RESULTS.md#write-like-me).

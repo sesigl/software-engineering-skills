@@ -13,7 +13,7 @@ Curated, high-signal skills for AI coding agents. Compatible out of the box with
 | [`assisted-pr-review`](skills/assisted-pr-review/) | Guides you through a pull request as an interactive, step-by-step tour in the terminal, moving from system intent and architecture down to individual lines one stop at a time. | Model & User (`/assisted-pr-review`) |
 | [`company-os-bootstrap`](skills/company-os-bootstrap/) | Interviews a single-person company owner (CEO and builder) and bootstraps a company OS in a Git repository: governance with an approval floor, budget, gates and stages, an epic work tracker with a status command, scheduled Claude routines whose prompts point into the repository, and memory folders with merge verdicts for external agents such as Grok. Reviews the result with fresh subagents, violation probes, and dry runs. | Model & User (`/company-os-bootstrap`) |
 | [`teach-me`](skills/teach-me/) | Teaches a topic you do not know yet, step by step: starts with the problem it solves, zooms in one level at a time in plain English, checks your understanding with a teach-back, and offers a quiz. Researches current sources for recent topics. | Model & User (`/teach-me`) |
-| [`write-like-me`](skills/write-like-me/) | Learns your writing voice from texts that you wrote and stores it on your machine, then drafts new posts from your notes in that voice or cleans up machine-sounding text. Writes several drafts on the structure of your own texts, lets blind subagent readers choose, and uses a small trained classifier as an alarm. | Model & User (`/write-like-me`) |
+| [`write-like-me`](skills/write-like-me/) | Turns your own rough words, such as a voice memo, into a finished text that still sounds like you. Arranges your phrases and adds almost no wording, asks short questions when words are missing, and stores your voice on your machine. | Model & User (`/write-like-me`) |
 <!-- SKILLS:END -->
 
 Each skill folder has a `README.md` with a deep dive (why, how it works, example prompts) and a summary of its evals.
@@ -97,7 +97,7 @@ software-engineering-skills/
 │       ├── SKILL.md                      # Primary skill steps and completion criteria
 │       ├── README.md                     # Deep dive and eval summary for humans
 │       ├── references/                   # Disclosed references, loaded on demand
-│       ├── scripts/                      # Optional scripts that a skill copies or runs (company-os-bootstrap, write-like-me)
+│       ├── scripts/                      # Optional scripts that a skill copies or runs (company-os-bootstrap)
 │       └── evals/
 │           └── evals.json                # Portable eval scenarios (skill-creator format)
 ├── evals/
