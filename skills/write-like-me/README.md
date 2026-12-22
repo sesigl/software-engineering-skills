@@ -18,6 +18,7 @@ In these tests, it helped to borrow structure from the writer, to write several 
 | Same model, plain prompt | 73 | 100% |
 
 - The skill is better than a plain prompt. It is **not** better than a good prompt with ten samples and a blind choice between three drafts.
+- After this run, we changed how the skill instructs its writers. On 10 other blogs, this lowered the mean from 53 to 47. The table above was not measured again.
 - **Its drafts are not indistinguishable from human text.** Do not use the skill to pass a check for machine text.
 - What it adds is a stored voice that you can use again, questions in place of invented facts, and local checks for copied phrases.
 - The judges were language models and not people, so we do not know what human readers would say.

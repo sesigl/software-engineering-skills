@@ -299,6 +299,7 @@ Not run yet. The four cases in `evals/company-os-bootstrap/` are defined and the
 - Command: `python3 benchmark.py run --name 2026-12-22 --jobs 8` in `evals/write-like-me/benchmark/`
 - Claude Code: 2.1.355. Writer and judges: default model of the session
 - 7 test blogs, 14 posts that no earlier run had used, 254 ratings
+- Skill version: before the change in "Compared versions" below
 
 | Text | Posts | Mean probability "machine" (95%) | Rated 50 or more | Habit distance | Function-word distance | Copied from the real post |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -314,6 +315,16 @@ A low distance means that the text is close to the measured habits of the blogge
 3. No arm comes near the real posts.
 
 **Why this differs from the development experiment.** An earlier test on the same 7 blogs, with other posts, gave 40 for the skill, 61 for one draft with samples, and 72 for a plain prompt. That test did not run the skill as a user does. An experiment script started each writer, and each writer read `SKILL.md` and did the checks itself. In the benchmark, the main agent writes its own summary of the skill as a prompt for each writer, with a long list of rules. We rated the old and the new skill drafts again in one panel: 50 for the old ones, 58 for the new ones, and 63 for the old drafts with samples only. So a part of the difference came from the set of texts in the panel, and a part probably comes from how the writers get their instructions. The posts were different, so this is not proof. The benchmark is the result that counts for users.
+
+#### Compared versions
+
+Each row compares two versions of the skill on the 10 development blogs in one panel, with the same voices (`--set dev --compare-ref <commit>`).
+
+| Date | Change | Before | After | Difference (95%) | Better on |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| 2026-12-22 | Each writer gets a short fixed prompt and reads `SKILL.md`, in place of a summary by the main agent | 53 | 47 | -5.5 (-9.7 to -0.8) | 8 of 10 posts |
+
+The gain is small, and the evidence is weak (one post for each blog, sign-flip test p = 0.05). We kept the change. The test blogs were not run again, so we do not know if the skill is now better than `samples-best-of-3`.
 
 ### Development Experiment
 

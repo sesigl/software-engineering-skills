@@ -99,7 +99,7 @@ python3 benchmark.py score --name <name>
 - A full run with the default options (7 blogs, 14 posts, 3 arms) took 15 minutes and 74 USD on 2026-12-22. For a cheap check, use `--blogs zucchini --posts 1 --arms plain --ratings-per-draft 1`.
 - If a run stops, start the same command again. It continues where it stopped. `--max-cost-usd` limits the cost of one call.
 - To compare two models as writers, use the same `--judge-model` for both.
-- To test a change of the skill, use `--set dev --compare-ref <commit before the change>`. Both versions write with the same voices and are rated in one panel.
+- To test a change of the skill, use `--set dev --compare-ref <commit before the change>`. Both versions write with the same voices and are rated in one panel. Add `--arms skill --posts 1 --ratings-per-draft 4` to save cost: this took about 40 USD with voices that existed already. Record the result under "Compared versions" in `RESULTS.md`.
 - To improve the skill, use `--set dev`. Use the `test` set only to report a result. After you change the skill because of a test result, replace the `posts` of the test blogs with posts that no run has used.
 - To add a blog, add an entry to `blogs.json`: the API address, ten post IDs as `samples`, and at least two other IDs as `posts`. Use only posts that the blogger wrote without help and before 2020.
 - To add an arm, add a prompt to `ARMS`.
