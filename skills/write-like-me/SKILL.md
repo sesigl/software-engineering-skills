@@ -36,13 +36,21 @@ Completion criterion: every claim and story in the plan comes from the user or f
 
 ## Step 2: Load the voice
 
+Whoever writes a draft does this step. If you give the drafts to subagents, go to Step 3 now.
+
 Read all of `STYLE.md`. Then read the two pairs that are closest to this piece: first the notes in `pairs/`, then the sample with the same name. Observe the step from one to the other: which notes the writer crams together, which one gets a whole paragraph, which one stays a flat sentence, and where the one joke is. Then read two more complete samples.
 
 Completion criterion: you can say what this writer does with a plain note most of the time.
 
 ## Step 3: Write drafts on the writer's own structure
 
-Your own way to build a sentence and a paragraph is the machine signal, so borrow the building from the writer. Write three complete drafts from the notes: two by the first route with different paragraphs, and one by the second. Give each draft to its own subagent if you can, because a second draft in the same context copies the first one. Use the strongest model that you have: weaker models were caught far more often in tests.
+Your own way to build a sentence and a paragraph is the machine signal, so borrow the building from the writer. Write three complete drafts from the notes: two by the first route with different paragraphs, and one by the second. Use the strongest model that you have: weaker models were caught far more often in tests.
+
+Give each draft to its own subagent if you can, because a second draft in the same context copies the first one. Send exactly this prompt and fill in only the angle brackets. Do not summarize the skill, the voice, or the notes, and do not add advice: a list of extra rules makes the text stiff.
+
+> Read `<full path of this SKILL.md>`. You are one of three writers. Do Steps 2, 3, and 4 yourself for one draft by route `<1 or 2>`, without subagents. `<Only for the second draft by route 1: Another writer takes the most obvious paragraphs, so choose others.>` Voice folder: `<path>`. Notes: `<path>`. Length: `<words>`. `<Limits that the user gave, in the user's words.>` Save the draft to `<path>`: first line "# title", then only the post. Do not read the other drafts. Reply only with "done".
+
+The routes:
 
 1. **From paragraphs.** For each group of notes, find a paragraph in the samples that does the same job. Borrow its construction: sentence lengths, clause order, connectors, where the reaction is, how it stops. Look in all samples, and use at least three of them.
 2. **From one sample.** Take the one sample that is closest in kind and length. Walk through it from the first paragraph to the last, and give this post the same proportions: how long it waits before the point, which part swells, which part is one line, where it wanders off, how it leaves. Do not borrow its opening words or its jokes. The notes keep their order, so stretch or shrink the parts and not the sequence.
@@ -57,6 +65,8 @@ Follow the corrections in `STYLE.md`, each one where the notes give it a natural
 Completion criterion: three complete drafts are saved as separate files.
 
 ## Step 4: Check the facts and the alarms
+
+Whoever wrote a draft does this step for it.
 
 1. Compare each draft with the notes. Delete each fact, event, and opinion that the notes do not hold, and add what is missing.
 2. Run `python3 scripts/style_stats.py check --fingerprint ~/.writing-style/<voice>/fingerprint.json <draft>`. Remove only machine phrases and sequences that are copied from the samples (fixed formulas such as sign-offs can stay).

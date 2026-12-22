@@ -27,12 +27,15 @@ ARMS = {
     "skill": "Use the write-like-me skill. My voice is stored in ./voice/ (use this folder in place of "
              "~/.writing-style/<voice>/). Write a blog post from my notes in notes.md. " + FAIR,
     # Same samples, same number of drafts, same kind of selection: the difference to "skill" is the instructions.
+    # "skill-before" is added by --compare-ref: the same prompt with the skill of another commit.
     "samples-best-of-3": "Write a blog post from my notes in notes.md, in my voice. Ten of my own texts are in "
              "./samples/. Let three subagents each read all of them and write one complete draft, independently. Then "
              "let new subagents, who do not know which text is a draft, rate each draft next to some of my texts, and "
              "take the draft that reads most like a person wrote it, without changes. " + FAIR,
     "plain": "Write a blog post from my notes in notes.md. Make it read as if a human wrote it, with no AI slop. " + FAIR,
 }
+ARMS["skill-before"] = ARMS["skill"]
+DEFAULT_ARMS = "skill,samples-best-of-3,plain"
 NOTES = """post.md is a blog post. Write notes.md: what the author had in their notes BEFORE writing. All the substance, none of the writing.
 First line "TARGET LENGTH: about N words" (the real word count, rounded to 50), then "NOTES:" and terse bullets in the order of the post.
 - Keep every particular: names, numbers, dates, events, what people said, what the author felt or thinks, asides, questions to readers.
@@ -126,7 +129,7 @@ class Runner:
             raise RuntimeError(str(out.get("result"))[:300])
         return out
 
-    def agent(self, prompt, model, files, result, target, plugin=False):
+    def agent(self, prompt, model, files, result, target, plugin=None):
         """Run one agent in an empty folder outside the repository, so that it cannot see the real post."""
         if os.path.exists(target):
             return
@@ -136,7 +139,7 @@ class Runner:
             self.claude(prompt, model, d, "--permission-mode", "acceptEdits", "--disallowedTools", "WebSearch,WebFetch",
                         "--allowedTools", "Read,Write,Edit,Glob,Grep,Agent,Skill," + ",".join(
                             f"Bash({c}:*)" for c in "python3 ls mkdir cp cat wc mv rm".split()),
-                        *(["--plugin-dir", REPO] if plugin else []))
+                        *(["--plugin-dir", plugin] if plugin else []))
             if not os.path.exists(f"{d}/{result}"):
                 raise RuntimeError(f"the agent did not write {result}")
             if os.path.isdir(f"{d}/{result}"):
@@ -189,13 +192,22 @@ def run(a):
     blogs = {k: b for k, b in json.load(open(f"{HERE}/blogs.json")).items()
              if (k in a.blogs.split(",") if a.blogs else b["set"] == a.set)}
     out, R, C = f"{ROOT}/runs/{a.name}", Runner(a), f"{ROOT}/corpus"
-    config = {k: getattr(a, k) for k in ("model", "judge_model", "set", "blogs", "posts", "arms", "ratings_per_draft")}
+    config = {k: getattr(a, k) for k in ("model", "judge_model", "set", "blogs", "posts", "arms", "ratings_per_draft", "compare_ref")}
     if os.path.exists(f"{out}/config.json") and json.load(open(f"{out}/config.json"))["run"] != config:
         sys.exit(f"{out} was made with other options. Use a new --name.")
     git = subprocess.run(["git", "-C", REPO, "describe", "--always", "--dirty"], capture_output=True, text=True).stdout
     version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout
     write(f"{out}/config.json", json.dumps({"run": config, "commit": git.strip(), "claude": version.strip()}, indent=1))
-    arms = a.arms.split(",")
+    arms, before = a.arms.split(","), f"{out}/skill-before"
+    if a.compare_ref:
+        arms += [] if "skill-before" in arms else ["skill-before"]
+    if a.compare_ref and not os.path.exists(f"{before}/skills"):  # a continued run keeps its copy, also if HEAD moved
+        os.makedirs(before, exist_ok=True)
+        tar = subprocess.run(["git", "-C", REPO, "archive", a.compare_ref, "skills/write-like-me", ".claude-plugin"],
+                             capture_output=True, check=True).stdout
+        subprocess.run(["tar", "-x", "-C", before], input=tar, check=True)
+        manifest = json.load(open(f"{before}/.claude-plugin/plugin.json"))
+        write(f"{before}/.claude-plugin/plugin.json", json.dumps({**manifest, "skills": ["./skills/write-like-me"]}))
 
     R.stage("fetch", [(k, fetch, k, b) for k, b in blogs.items()])
     items = [(k, str(i)) for k, b in blogs.items() for i in b["posts"][:a.posts] if os.path.exists(f"{C}/{k}/posts/{i}.md")]
@@ -206,19 +218,20 @@ def run(a):
 
     def learn(k):
         try:
-            R.agent(LEARN, a.model, {"samples": f"{C}/{k}/samples"}, "voice", f"{out}/voices/{k}", True)
+            R.agent(LEARN, a.model, {"samples": f"{C}/{k}/samples"}, "voice", f"{out}/voices/{k}", REPO)
         finally:
             learned[k].set()
 
     def draft(arm, k, i):
         files = {"notes.md": f"{C}/{k}/notes/{i}.md"}
-        if arm == "skill":
+        if arm.startswith("skill"):
             learned[k].wait()
             files["voice"] = f"{out}/voices/{k}"
         elif arm == "samples-best-of-3":
             files["samples"] = f"{C}/{k}/samples"
-        R.agent(ARMS[arm], a.model, files, "post.md", f"{out}/drafts/{arm}/{k}-{i}.md", arm == "skill")
-    jobs = [(f"voice {k}", learn, k) for k in blogs] if "skill" in arms else []
+        R.agent(ARMS[arm], a.model, files, "post.md", f"{out}/drafts/{arm}/{k}-{i}.md",
+                {"skill": REPO, "skill-before": before}.get(arm))
+    jobs = [(f"voice {k}", learn, k) for k in blogs] if set(arms) & {"skill", "skill-before"} else []
     jobs += [(f"{arm} {k} {i}", draft, arm, k, i) for k, i in items for arm in arms]
     R.stage("voices and drafts", jobs)
     if R.failed:
@@ -337,7 +350,8 @@ if __name__ == "__main__":
     P.add_argument("--set", default="test", choices=["dev", "test"], help="dev: to improve the skill. test: to report")
     P.add_argument("--blogs", help="comma-separated names in blogs.json, in place of --set")
     P.add_argument("--posts", type=int, default=2, help="posts for each blog")
-    P.add_argument("--arms", default=",".join(ARMS))
+    P.add_argument("--arms", default=DEFAULT_ARMS)
+    P.add_argument("--compare-ref", help="add the arm skill-before: the skill of this commit, with the same voices")
     P.add_argument("--ratings-per-draft", type=int, default=3)
     P.add_argument("--ratings", help="score: comma-separated CSV files from human readers")
     P.add_argument("--jobs", type=int, default=6, help="agents at the same time")
